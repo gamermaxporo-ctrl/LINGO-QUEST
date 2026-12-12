@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081426">
+<title>LINGO QUEST 0.5.1</title>
+<style>
+:root{--bg:#081426;--panel:#10223b;--panel2:#142b49;--orange:#ff8a24;--text:#f5f7fb;--muted:#a9b8ca;--line:#29415f;--green:#31c48d;--red:#ff6677}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#081426,#0c1b30 60%,#101d31);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:88px}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:21px;margin:0;color:#fff;letter-spacing:.5px}h1 span{color:var(--orange)}.sub{font-size:12px;color:var(--muted);margin-top:6px}
+.xp{background:#1c3554;border:1px solid #355273;border-radius:14px;padding:9px 12px;text-align:center;min-width:76px}.xp b{display:block;color:var(--orange);font-size:18px}.xp small{color:var(--muted)}
+.mission{border:1px solid #76512f;background:linear-gradient(135deg,#2a2b36,#182a42)}.mission-item{padding:10px 0;border-bottom:1px solid var(--line)}.mission-item:last-child{border:0}.mission-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.reward{color:#ffd08a;font-size:12px}.stage{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.stage:last-child{border:0}.stage-num{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#263d5b;border:1px solid #496483;flex:none}.stage.done .stage-num{background:#164a3e;border-color:#31c48d}.stage.current .stage-num{background:#68421e;border-color:var(--orange)}.stage-info{flex:1}.stage-info b{display:block}.stage-info small{color:var(--muted)}.badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.badge-item{padding:12px 6px;text-align:center;border-radius:12px;background:#1a3453;border:1px solid var(--line);font-size:12px}.badge-item.off{opacity:.35;filter:grayscale(1)}
+main{max-width:720px;margin:auto;padding:8px 15px 20px}.card{background:linear-gradient(145deg,var(--panel),#0d1d32);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 8px 22px #0002}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:8px 0;color:#ffd0a2}.muted{color:var(--muted);font-size:13px;line-height:1.9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chapter{min-height:115px;text-align:right;position:relative}.chapter .ico{font-size:24px}.chapter strong{display:block;margin:9px 0 5px}.locked{opacity:.55}.tag{font-size:11px;color:var(--muted)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 14px;background:var(--orange);color:#1a1a1a;font-weight:bold;width:100%;margin-top:9px;touch-action:manipulation}
+button.secondary{background:#203b5d;color:#fff;border:1px solid #3a5677}button.answer{background:#1a3453;color:#fff;border:1px solid #3b5878;text-align:right}button:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:9px}.row button{flex:1}
+.progress{height:8px;background:#263c58;border-radius:20px;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--orange);width:0}
+.option{display:block;margin:9px 0}.feedback{padding:12px;border-radius:12px;margin-top:12px;background:#203b5d;line-height:1.8}.good{border:1px solid var(--green)}.bad{border:1px solid var(--red)}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shop-item{background:linear-gradient(145deg,#172f4e,#10223b);border:1px solid #355273;border-radius:15px;padding:13px;min-width:0}
+.shop-item .shop-ico{font-size:27px}.shop-item b{display:block;margin:7px 0}.shop-price{color:#ffd08a;font-size:12px;margin:8px 0}
+.shop-item button{padding:9px 7px;font-size:12px}.shop-tabs{display:flex;gap:7px;flex-wrap:wrap}.shop-tabs button{width:auto;flex:1;margin:0;padding:9px 8px;font-size:12px}
+.profile-preview{border:1px solid var(--line);border-radius:15px;padding:15px;background:linear-gradient(135deg,#203c5c,#142b49);text-align:center}
+.weekly{border-color:#5c4a72;background:linear-gradient(135deg,#28263d,#182a42)}
+.word{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.word:last-child{border:0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#091629ee;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}nav button{width:25%;background:none;color:var(--muted);margin:0;padding:7px 2px;font-size:11px;font-weight:normal}nav button.active{color:var(--orange)}nav .navico{display:block;font-size:19px;margin-bottom:3px}
+.hidden{display:none!important}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#263d5b;color:#ffd0a2;font-size:11px}
+input{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#08182b;color:white;font:inherit;margin-top:8px}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.chapter{min-height:90px}}
+</style>
+</head>
+<body>
+<header><div><h1>LINGO <span>QUEST</span></h1><div class="sub">مسیر هوشمند یادگیری زبان انگلیسی · نسخه ۰.۵.۱ · فروشگاه و اقتصاد بازی</div></div><div class="xp"><b id="xp">۰</b><small>امتیاز XP</small><small style="display:block;margin-top:5px;color:#ffd08a">🪙 <span id="coins">۰</span></small></div></header>
+<main id="app" aria-live="polite"></main>
+<nav>
+<button data-tab="learn" class="active"><span class="navico">📚</span>یادگیری</button>
+<button data-tab="league"><span class="navico">🏆</span>لیگ‌بندی</button>
+<button data-tab="chat"><span class="navico">💬</span>چت آنلاین</button>
+<button data-tab="profile"><span class="navico">👤</span>اطلاعات کاربری</button>
+</nav>
+<script>
+(function(){
+"use strict";
+const KEY="lingo_quest_031_state";
+const SHOP_ITEMS=[
+{id:"frame_gold",cat:"ظاهر",ico:"🟡",name:"قاب طلایی",desc:"قاب ویژه برای پروفایل",price:40,type:"cosmetic"},
+{id:"frame_neon",cat:"ظاهر",ico:"💠",name:"قاب نئونی",desc:"قاب درخشان آبی",price:55,type:"cosmetic"},
+{id:"theme_sunset",cat:"ظاهر",ico:"🌇",name:"تم غروب",desc:"پس‌زمینه گرم و متفاوت",price:60,type:"cosmetic"},
+{id:"avatar_fox",cat:"آواتار",ico:"🦊",name:"آواتار روباه",desc:"شخصیت اختصاصی پروفایل",price:75,type:"cosmetic"},
+{id:"avatar_owl",cat:"آواتار",ico:"🦉",name:"آواتار جغد",desc:"نماد دانش و تمرکز",price:75,type:"cosmetic"},
+{id:"title_pro",cat:"افتخار",ico:"⚡",name:"عنوان حرفه‌ای",desc:"عنوان نمایشی حرفه‌ای",price:35,type:"cosmetic"},
+{id:"title_legend",cat:"افتخار",ico:"👑",name:"عنوان افسانه‌ای",desc:"عنوان ویژه زبان‌آموزان",price:90,type:"cosmetic"},
+{id:"badge_star",cat:"افتخار",ico:"🌟",name:"نشان ستاره",desc:"نشان تزئینی کلکسیون",price:45,type:"cosmetic"},
+{id:"vocab_travel",cat:"آموزشی",ico:"✈️",name:"بسته واژگان سفر",desc:"۵ واژه کاربردی سفر با ترجمه",price:25,type:"learning"},
+{id:"vocab_food",cat:"آموزشی",ico:"🍎",name:"بسته واژگان غذا",desc:"۵ واژه کاربردی غذا با ترجمه",price:25,type:"learning"},
+{id:"practice_pack",cat:"آموزشی",ico:"📝",name:"بسته تمرین اضافه",desc:"یک آزمون تمرینی اضافه با پاداش یک‌باره",price:50,type:"learning"}
+];
+const defaultState={xp:0,coins:0,passed:[],earned:[],done:0,name:"زبان‌آموز",missionDay:"",dailyXp:0,dailyLessons:[],claimedMissions:[],badges:[],finalExamPassed:false,purchases:[],equipped:{frame:null,avatar:null,theme:null,title:null},usedShopRewards:[]};
+let state;
+try{state={...defaultState,...(JSON.parse(localStorage.getItem(KEY))||{})};state.purchases=state.purchases||[];state.equipped={...defaultState.equipped,...(state.equipped||{})};state.usedShopRewards=state.usedShopRewards||[]}catch(e){state={...defaultState}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};document.getElementById("xp").textContent=fa(state.xp);const c=document.getElementById("coins");if(c)c.textContent=fa(state.coins||0)}
+function fa(n){return String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d])}
+const lessons=[
+{t:"ضمیرهای فاعلی",ex:"I, You, He, She, It, We, They",body:"ضمیر فاعلی نشان می‌دهد چه کسی یا چه چیزی کار را انجام می‌دهد.",formula:"I = من | You = تو / شما | He = او (مذکر) | She = او (مونث) | It = آن | We = ما | They = آن‌ها",examples:[["I am Ali.","من علی هستم."],["She is happy.","او خوشحال است."]],q:"کدام ضمیر برای «آن‌ها» است؟",opts:["They","We","He"],a:0},
+{t:"فعل To Be؛ am / is / are",ex:"I am · He is · They are",body:"فعل To Be برای معرفی، حالت، شغل و ویژگی به کار می‌رود.",formula:"I → am | He / She / It → is | You / We / They → are",examples:[["I am a student.","من یک دانش‌آموز هستم."],["They are ready.","آن‌ها آماده هستند."]],q:"جای خالی را کامل کن: She ___ a teacher.",opts:["am","is","are"],a:1},
+{t:"جمله مثبت، منفی و سؤالی با To Be",ex:"She is / She is not / Is she?",body:"برای منفی کردن not را بعد از فعل می‌آوریم. برای سؤال، فعل را به ابتدای جمله می‌بریم.",formula:"مثبت: فاعل + am/is/are | منفی: فاعل + am/is/are + not | سؤال: Am/Is/Are + فاعل؟",examples:[["He is not tired.","او خسته نیست."],["Are you ready?","آیا آماده‌ای؟"]],q:"شکل منفیِ «He is happy» کدام است؟",opts:["He not is happy.","He is not happy.","Is not he happy."],a:1},
+{t:"حروف تعریف a / an / the",ex:"a book · an apple · the sun",body:"a پیش از صدای صامت و an پیش از صدای مصوت می‌آید. the برای چیز مشخص به کار می‌رود.",formula:"a + صدای صامت | an + صدای مصوت | the + اسم مشخص",examples:[["I have an apple.","من یک سیب دارم."],["The sun is bright.","خورشید درخشان است."]],q:"کدام گزینه درست است؟",opts:["a apple","an apple","the apple (برای هر سیب نامشخص)"],a:1},
+{t:"حال ساده؛ Present Simple",ex:"I work · She works",body:"برای عادت‌ها، برنامه‌ها و حقیقت‌های همیشگی از حال ساده استفاده می‌کنیم. برای he/she/it معمولاً به فعل s یا es اضافه می‌شود.",formula:"I/You/We/They + فعل ساده | He/She/It + فعل+s/es",examples:[["I study every day.","من هر روز درس می‌خوانم."],["He plays football.","او فوتبال بازی می‌کند."]],q:"کدام جمله درست است؟",opts:["She play tennis.","She plays tennis.","She playing tennis."],a:1},
+{t:"منفی و سؤالی در حال ساده",ex:"do / does",body:"برای منفی و سؤال از do یا does استفاده می‌کنیم. بعد از does فعل اصلی بدون s می‌آید.",formula:"منفی: فاعل + do/does not + فعل ساده | سؤال: Do/Does + فاعل + فعل ساده؟",examples:[["He does not like tea.","او چای دوست ندارد."],["Do you speak English?","آیا انگلیسی صحبت می‌کنی؟"]],q:"کدام سؤال درست است؟",opts:["Does she likes music?","Do she like music?","Does she like music?"],a:2},
+{t:"گذشته ساده؛ Past Simple",ex:"I worked · I went",body:"برای کاری که در گذشته تمام شده است از گذشته ساده استفاده می‌کنیم. افعال باقاعده معمولاً ed می‌گیرند و افعال بی‌قاعده شکل ویژه دارند.",formula:"فاعل + شکل گذشته فعل | منفی: did not + شکل ساده فعل | سؤال: Did + فاعل + شکل ساده فعل؟",examples:[["I visited my friend.","من دوستم را ملاقات کردم."],["She went home.","او به خانه رفت."]],q:"گذشته فعل go چیست؟",opts:["goed","went","gone"],a:1},
+{t:"صفات و ضمایر ملکی",ex:"my / your / his / her / mine",body:"صفات ملکی پیش از اسم می‌آیند؛ ضمایر ملکی به‌جای اسم قرار می‌گیرند.",formula:"صفت ملکی: my book | ضمیر ملکی: The book is mine.",examples:[["This is my bag.","این کیف من است."],["The red bag is hers.","کیف قرمز مال اوست."]],q:"کدام گزینه ضمیر ملکی است؟",opts:["my","your","mine"],a:2}
+];
+lessons.forEach((l,i)=>{if(!l.group)l.group=i<4?'پایه‌های زبان':i<6?'زمان حال':i===6?'زمان گذشته':'واژگان و کاربرد'});
+lessons.push(
+{group:"پایه‌های زبان",t:"اسم مفرد و جمع",ex:"book / books",body:"برای ساخت جمع بیشتر اسم‌ها s می‌گیرند؛ بعضی اسم‌ها بی‌قاعده‌اند.",formula:"مفرد: a book | جمع: books | بی‌قاعده: man → men",examples:[["one book","یک کتاب" ]],q:"جمع child کدام است؟",opts:["childs", "children", "childes"],a:1},
+{group:"پایه‌های زبان",t:"اسم قابل‌شمارش و غیرقابل‌شمارش",ex:"many books / much water",body:"اسم‌های قابل‌شمارش عدد می‌گیرند؛ غیرقابل‌شمارش معمولاً با much و some می‌آیند.",formula:"many + قابل‌شمارش | much + غیرقابل‌شمارش",examples:[["much water","آب زیاد" ]],q:"کدام اسم غیرقابل‌شمارش است؟",opts:["apple", "chair", "water"],a:2},
+{group:"پایه‌های زبان",t:"اشاره‌گرها this / that / these / those",ex:"this book · those cars",body:"this و these برای نزدیک و that و those برای دور هستند؛ these و those جمع‌اند.",formula:"this: این مفرد | that: آن مفرد | these: این‌ها | those: آن‌ها",examples:[["These are my shoes.","این‌ها کفش‌های من هستند." ]],q:"کدام گزینه برای «آن‌ها» در فاصله دور و جمع است؟",opts:["this", "those", "that"],a:1},
+{group:"پایه‌های زبان",t:"There is / There are",ex:"There is a cat · There are two cats",body:"برای گفتن وجود داشتن چیزی از there is برای مفرد و there are برای جمع استفاده می‌کنیم.",formula:"There is + اسم مفرد | There are + اسم جمع",examples:[["There are three books.","سه کتاب وجود دارد." ]],q:"کدام جمله درست است؟",opts:["There is two pens.", "There are two pens.", "There are a pen."],a:1},
+{group:"پایه‌های زبان",t:"حروف اضافه مکان",ex:"in / on / under / next to",body:"حروف اضافه مکان جایگاه اشیا و افراد را نشان می‌دهند.",formula:"in: داخل | on: روی | under: زیر | next to: کنار",examples:[["The cat is under the table.","گربه زیر میز است." ]],q:"معنی under چیست؟",opts:["روی", "زیر", "کنار"],a:1},
+{group:"پایه‌های زبان",t:"صفت‌ها و ترتیب ساده آن‌ها",ex:"a beautiful house",body:"صفت ویژگی اسم را بیان می‌کند و معمولاً پیش از اسم می‌آید.",formula:"صفت + اسم | a small car",examples:[["She has a red bag.","او یک کیف قرمز دارد." ]],q:"کدام ترکیب درست است؟",opts:["a car red", "a red car", "red a car"],a:1},
+{group:"زمان حال",t:"قیدهای تکرار",ex:"always / usually / sometimes / never",body:"قید تکرار می‌گوید کاری چند وقت یک‌بار انجام می‌شود و معمولاً پیش از فعل اصلی می‌آید.",formula:"فاعل + قید تکرار + فعل اصلی؛ با To Be معمولاً بعد از فعل",examples:[["I usually walk to school.","من معمولاً پیاده به مدرسه می‌روم." ]],q:"کدام قید معنی «هرگز» می‌دهد؟",opts:["always", "never", "often"],a:1},
+{group:"زمان حال",t:"حال استمراری؛ Present Continuous",ex:"I am studying",body:"برای کاری که اکنون در حال انجام است از حال استمراری استفاده می‌کنیم.",formula:"فاعل + am/is/are + فعل ing",examples:[["They are playing now.","آن‌ها اکنون بازی می‌کنند." ]],q:"جای خالی: He ___ sleeping.",opts:["is", "are", "am"],a:0},
+{group:"زمان حال",t:"تفاوت حال ساده و استمراری",ex:"I work / I am working",body:"حال ساده برای عادت و حقیقت؛ حال استمراری برای کاری که اکنون جریان دارد.",formula:"Present Simple: عادت | Present Continuous: همین حالا",examples:[["She is reading now.","او الان در حال مطالعه است." ]],q:"برای کاری که همین الان انجام می‌شود کدام زمان مناسب‌تر است؟",opts:["Present Simple", "Present Continuous", "Past Simple"],a:1},
+{group:"زمان حال",t:"حال کامل؛ Present Perfect",ex:"I have finished",body:"برای تجربه یا کاری که اثرش تا زمان حال باقی است از حال کامل استفاده می‌کنیم.",formula:"فاعل + have/has + قسمت سوم فعل",examples:[["I have seen this film.","من این فیلم را دیده‌ام." ]],q:"کدام ساختار حال کامل است؟",opts:["have + V3", "did + V1", "am + V-ing"],a:0},
+{group:"زمان گذشته",t:"گذشته استمراری؛ Past Continuous",ex:"I was studying",body:"برای کاری که در زمان مشخصی در گذشته در جریان بوده است از گذشته استمراری استفاده می‌کنیم.",formula:"فاعل + was/were + فعل ing",examples:[["They were watching TV.","آن‌ها داشتند تلویزیون تماشا می‌کردند." ]],q:"جای خالی: We ___ playing.",opts:["was", "were", "are"],a:1},
+{group:"زمان گذشته",t:"used to",ex:"I used to play",body:"برای عادت یا وضعیت گذشته که اکنون دیگر برقرار نیست از used to استفاده می‌کنیم.",formula:"فاعل + used to + فعل ساده",examples:[["I used to live here.","من قبلاً اینجا زندگی می‌کردم." ]],q:"بعد از used to کدام شکل فعل می‌آید؟",opts:["فعل ساده", "فعل ing", "گذشته فعل"],a:0},
+{group:"زمان آینده",t:"آینده با will",ex:"I will help",body:"will برای پیش‌بینی، تصمیم لحظه‌ای و قول به کار می‌رود.",formula:"فاعل + will + فعل ساده",examples:[["I will call you.","به تو زنگ خواهم زد." ]],q:"بعد از will چه می‌آید؟",opts:["فعل ساده", "فعل با s", "فعل گذشته"],a:0},
+{group:"زمان آینده",t:"آینده با going to",ex:"I am going to travel",body:"برای برنامه و قصد قبلی یا پیش‌بینی بر پایه نشانه‌ها از be going to استفاده می‌کنیم.",formula:"فاعل + am/is/are + going to + فعل ساده",examples:[["She is going to study.","او قصد دارد درس بخواند." ]],q:"کدام ساختار درست است؟",opts:["She going to study", "She is going to study", "She is go to study"],a:1},
+{group:"افعال کمکی",t:"افعال کمکی can / could",ex:"I can swim",body:"can توانایی یا اجازه در زمان حال و could توانایی گذشته یا درخواست مؤدبانه را بیان می‌کند.",formula:"فاعل + can/could + فعل ساده",examples:[["Can you help me?","می‌توانی به من کمک کنی؟" ]],q:"بعد از can کدام شکل فعل می‌آید؟",opts:["فعل ساده", "فعل s دار", "فعل ing"],a:0},
+{group:"افعال کمکی",t:"باید و نباید؛ must / mustn't",ex:"You must study",body:"must الزام و mustn't ممنوعیت را نشان می‌دهد.",formula:"فاعل + must / mustn't + فعل ساده",examples:[["You must wear a seat belt.","تو باید کمربند ایمنی ببندی." ]],q:"معنی mustn't چیست؟",opts:["باید", "نباید", "شاید"],a:1},
+{group:"افعال کمکی",t:"should و توصیه",ex:"You should rest",body:"should برای توصیه و پیشنهاد استفاده می‌شود.",formula:"فاعل + should + فعل ساده",examples:[["You should drink water.","بهتر است آب بنوشی." ]],q:"کدام گزینه برای توصیه مناسب است؟",opts:["should", "did", "does"],a:0},
+{group:"صفات و قیدها",t:"مقایسه صفات",ex:"taller / more beautiful",body:"برای مقایسه دو چیز از صفت تفضیلی استفاده می‌کنیم؛ صفات کوتاه معمولاً er و برخی صفات بلند more می‌گیرند.",formula:"short adjective + er | more + long adjective",examples:[["Ali is taller than Reza.","علی از رضا قدبلندتر است." ]],q:"شکل تفضیلی tall چیست؟",opts:["taller", "tallest", "more tall"],a:0},
+{group:"صفات و قیدها",t:"عالی‌ترین صفات",ex:"the tallest / the most beautiful",body:"برای مقایسه یک مورد با همه اعضای گروه از صفت عالی استفاده می‌کنیم.",formula:"the + adjective-est | the most + صفت بلند",examples:[["She is the tallest girl.","او قدبلندترین دختر است." ]],q:"شکل عالی small کدام است؟",opts:["smaller", "the smallest", "smallest than"],a:1},
+{group:"صفات و قیدها",t:"قیدهای حالت",ex:"slowly / carefully",body:"قید حالت چگونگی انجام فعل را بیان می‌کند؛ بسیاری از آن‌ها با ly ساخته می‌شوند.",formula:"adjective + ly → adverb (معمولاً)",examples:[["He drives carefully.","او بااحتیاط رانندگی می‌کند." ]],q:"careful به چه قیدی تبدیل می‌شود؟",opts:["carefully", "carefuly", "carefulness"],a:0},
+{group:"صفات و قیدها",t:"قیدهای مقدار",ex:"too / enough",body:"too یعنی بیش از حد؛ enough یعنی به اندازه کافی.",formula:"too + صفت | صفت + enough",examples:[["The box is too heavy.","جعبه بیش از حد سنگین است." ]],q:"کدام عبارت معنی «به اندازه کافی بلند» می‌دهد؟",opts:["too tall", "tall enough", "enough tall"],a:1},
+{group:"ساختار جمله",t:"حروف ربط",ex:"and / but / because / so",body:"حروف ربط واژه‌ها و جمله‌ها را به هم وصل می‌کنند و رابطه معنا را نشان می‌دهند.",formula:"and: و | but: اما | because: زیرا | so: بنابراین",examples:[["I stayed home because it rained.","چون باران بارید در خانه ماندم." ]],q:"کدام حرف ربط معنی «زیرا» دارد؟",opts:["but", "because", "so"],a:1},
+{group:"ساختار جمله",t:"مصدر با to و ing",ex:"want to go / enjoy reading",body:"برخی فعل‌ها بعد از خود مصدر با to و برخی دیگر شکل ing می‌گیرند.",formula:"want + to + verb | enjoy + verb-ing",examples:[["I enjoy reading.","من از مطالعه لذت می‌برم." ]],q:"بعد از enjoy کدام شکل می‌آید؟",opts:["to read", "reading", "read"],a:1},
+{group:"ساختار جمله",t:"جملات امری",ex:"Open the door",body:"برای دستور، درخواست یا راهنمایی از شکل ساده فعل استفاده می‌کنیم؛ برای منفی کردن از don't استفاده می‌شود.",formula:"فعل ساده ... | Don't + فعل ساده",examples:[["Please sit down.","لطفاً بنشین." ]],q:"کدام جمله امری منفی است؟",opts:["Don't run.", "You aren't run.", "Not run you."],a:0},
+{group:"جملات پیشرفته",t:"جملات شرطی نوع صفر و یک",ex:"If it rains, I stay home",body:"شرطی صفر برای حقیقت عمومی و شرطی نوع یک برای احتمال واقعی آینده است.",formula:"Zero: If + present, present | First: If + present, will + verb",examples:[["If you heat ice, it melts.","اگر یخ را گرم کنی، آب می‌شود." ]],q:"در شرطی نوع یک، نتیجه معمولاً با چه چیزی می‌آید؟",opts:["will + فعل ساده", "did + فعل", "am + ing"],a:0},
+{group:"جملات پیشرفته",t:"مجهول ساده؛ Passive Voice",ex:"The cake was made",body:"در جمله مجهول تمرکز روی انجام‌دهنده نیست؛ مفعول جمله معلوم به جایگاه فاعل می‌آید.",formula:"be + past participle (V3)",examples:[["English is spoken here.","اینجا انگلیسی صحبت می‌شود." ]],q:"ساختار پایه مجهول چیست؟",opts:["be + V3", "have + V-ing", "do + V1"],a:0},
+{group:"جملات پیشرفته",t:"سؤالات غیرمستقیم",ex:"Could you tell me where...?",body:"در سؤال غیرمستقیم ترتیب جمله خبری می‌شود و معمولاً مؤدبانه‌تر است.",formula:"عبارت پرسشی + فاعل + فعل",examples:[["Do you know where he lives?","می‌دانی او کجا زندگی می‌کند؟" ]],q:"در سؤال غیرمستقیم ترتیب کدام است؟",opts:["where does he live", "where he lives", "where is he live"],a:1},
+{group:"جملات پیشرفته",t:"ضمیرهای موصولی",ex:"who / which / that",body:"who برای انسان، which برای اشیا و that برای انسان یا اشیا در بسیاری از جمله‌ها به کار می‌رود.",formula:"who: انسان | which: اشیا | that: هر دو در کاربردهای رایج",examples:[["The girl who called is my sister.","دختری که زنگ زد خواهر من است." ]],q:"برای اشاره به انسان معمولاً کدام مناسب است؟",opts:["who", "which", "where"],a:0},
+{group:"واژگان و کاربرد",t:"افعال عبارتی پرکاربرد",ex:"get up / look for / turn on",body:"فعل عبارتی از فعل و یک یا چند جزء دیگر ساخته می‌شود و معنای ویژه‌ای دارد.",formula:"verb + particle: get up, look after, turn off",examples:[["Please turn off the light.","لطفاً چراغ را خاموش کن." ]],q:"معنی turn off چیست؟",opts:["روشن کردن", "خاموش کردن", "پیدا کردن"],a:1},
+{group:"واژگان و کاربرد",t:"حروف اضافه زمان",ex:"at / on / in",body:"at برای ساعت، on برای روز و تاریخ و in برای ماه، سال و بازه‌های طولانی‌تر به کار می‌رود.",formula:"at 7:00 | on Monday | in July / 2026",examples:[["My birthday is in May.","تولد من در ماه مه است." ]],q:"برای روزهای هفته از کدام حرف اضافه استفاده می‌کنیم؟",opts:["at", "on", "in"],a:1},
+{group:"واژگان و کاربرد",t:"مالکیت با apostrophe s",ex:"Ali's book",body:"برای نشان دادن مالکیت، معمولاً به اسم مفرد 's اضافه می‌کنیم.",formula:"اسم مفرد + 's + اسم",examples:[["This is Sara's phone.","این تلفن سارا است." ]],q:"کتاب علی به انگلیسی کدام است؟",opts:["Ali book", "Alis' book", "Ali's book"],a:2}
+);
+const vocab=[["apple","سیب"],["book","کتاب"],["friend","دوست"],["water","آب"],["beautiful","زیبا"]];
+let tab="learn",flow=null,selectedChapter=null,step=0,lessonIndex=0,answered=false;
+const app=document.getElementById("app");
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function award(id,points,coins=0){if(!state.earned.includes(id)){state.earned.push(id);state.xp+=points;state.coins=(state.coins||0)+coins;const day=localDay();if(state.missionDay!==day){state.missionDay=day;state.dailyXp=0;state.dailyLessons=[];state.claimedMissions=[];state.dailyChallengeDone=false}state.dailyXp=(state.dailyXp||0)+points;save();checkBadges();return true}return false}
+function localDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function syncDay(){const d=localDay();if(state.missionDay!==d){state.missionDay=d;state.dailyXp=0;state.dailyLessons=[];state.claimedMissions=[];state.dailyChallengeDone=false;save()}}
+function checkBadges(){state.badges=state.badges||[];const checks=[["first","اولین قدم","🌱",state.passed.length>=1],["four","چهار درس","📘",state.passed.length>=4],["master","قبولی آزمون جامع","🏅",!!state.finalExamPassed],["collector","کلکسیونر","🪙",(state.coins||0)>=30]];checks.forEach(([id])=>{if(checks.find(x=>x[0]===id)[3]&&!state.badges.includes(id))state.badges.push(id)});save()}
+function missionClaim(id,xp,coins){syncDay();if(state.claimedMissions.includes(id))return;const done=id==="lesson"?(state.dailyLessons||[]).length>=1:id==="xp"?(state.dailyXp||0)>=10:!!state.dailyChallengeDone;if(!done)return;state.claimedMissions.push(id);state.xp+=xp;state.coins=(state.coins||0)+coins;state.dailyXp=(state.dailyXp||0)+xp;save();checkBadges();renderHome()}
+function renderHome(){
+syncDay();checkBadges();const all=!!state.finalExamPassed;const missions=[{id:"lesson",name:"یک درس را با موفقیت تمام کن",reward:"+۱۵ XP · +۵ سکه",done:(state.dailyLessons||[]).length>=1,xp:15,coins:5},{id:"xp",name:"امروز ۱۰ XP کسب کن",reward:"+۱۰ XP · +۵ سکه",done:(state.dailyXp||0)>=10,xp:10,coins:5},{id:"daily",name:"چالش روزانه را کامل کن",reward:"+۲۰ XP · +۱۰ سکه",done:!!state.dailyChallengeDone,xp:20,coins:10}];
+const stages=lessons.map((l,i)=>{const done=state.passed.includes(i),open=i===0||state.passed.includes(i-1)||done;return `<div class="stage ${done?"done":open?"current":""}"><div class="stage-num">${done?"✓":fa(i+1)}</div><div class="stage-info"><b>${l.t}</b><small>${done?"تکمیل‌شده":open?"آماده شروع":"قفل‌شده"}</small></div>${open?`<button class="secondary" style="width:auto;margin:0;padding:8px 10px" data-lesson="${i}">ورود</button>`:`<span>🔒</span>`}</div>`}).join("");
+app.innerHTML=`<section class="card"><h2>خوش آمدی به مسیر یادگیری!</h2><p class="muted">هر روز کمی تمرین کن و قدم‌به‌قدم مهارتت را بالا ببر.</p><div class="progress"><i style="width:${state.passed.length/lessons.length*100}%"></i></div><div class="muted">${fa(state.passed.length)} از ${fa(lessons.length)} درس گرامر گذرانده شده</div><div class="row"><span class="pill">⭐ ${fa(state.xp)} XP</span><span class="pill">🪙 ${fa(state.coins||0)} سکه</span></div></section>
+<section class="card mission"><h2>🎯 مأموریت‌های امروز</h2><p class="muted">با انجام مأموریت‌ها پاداش اضافه بگیر. هر پاداش فقط یک‌بار در روز قابل دریافت است.</p>${missions.map(m=>`<div class="mission-item"><div class="mission-head"><b>${m.name}</b><span>${m.done?"✅":"◯"}</span></div><div class="mission-head"><span class="reward">${m.reward}</span>${state.claimedMissions.includes(m.id)?'<span class="pill">دریافت شد</span>':m.done?`<button style="width:auto;margin:0;padding:7px 10px" data-claim="${m.id}" data-xp="${m.xp}" data-coins="${m.coins}">دریافت پاداش</button>`:'<span class="tag">در انتظار</span>'}</div></div>`).join("")}</section>
+<section class="card"><h2>🗺️ نقشه مسیر گرامر</h2><p class="muted">مرحله‌ها به‌ترتیب باز می‌شوند؛ با قبولی در آزمون هر مبحث، مبحث بعدی باز می‌شود. پس از پایان کل دوره باید آزمون جامع را هم قبول شوی.</p>${stages}</section>
+<section class="card"><h2>🏅 نشان‌های من</h2><div class="badge-grid">${[["first","🌱","شروع‌کننده"],["four","📘","چهار درس"],["master","🏅","قبولی آزمون جامع"],["collector","🪙","سکه‌جمع‌کن"]].map(b=>`<div class="badge-item ${(state.badges||[]).includes(b[0])?"":"off"}">${b[1]}<br>${b[2]}</div>`).join("")}</div></section>
+<section class="card"><h2>🛍️ فروشگاه QUEST</h2><p class="muted">با سکه‌ها ظاهر پروفایل، عنوان‌ها و بسته‌های آموزشی را باز کن.</p><button data-action="shop">ورود به فروشگاه · 🪙 ${fa(state.coins||0)}</button><button class="secondary" data-action="missions">مشاهده مأموریت‌ها و جوایز</button></section>
+<section class="card"><h2>چهار فصل اصلی</h2><div class="grid">${chapter("grammar","📘","Grammar","آموزش و آزمون گرامر",false)}${chapter("listening","🎧","Listening","تمرین شنیداری",!all)}${chapter("speaking","🗣️","Speaking","تمرین مکالمه",!all)}${chapter("free","🌍","Free Learning","یادگیری آزاد",!all)}</div></section><section class="card"><h2>چالش روزانه</h2><p class="muted">پنج پرسش گرامری؛ امتیاز این چالش فقط یک‌بار در هر روز ثبت می‌شود.</p><button data-action="daily">شروع چالش روزانه</button></section>`;
+}
+function chapter(id,ico,name,desc,locked){return `<div class="card chapter ${locked?"locked":""}"><div class="ico">${ico}</div><strong>${name}</strong><div class="tag">${desc}</div>${locked?'<div class="tag">🔒 ابتدا همه درس‌های گرامر و آزمون جامع را با موفقیت تمام کن</div>':`<button data-chapter="${id}">ورود به فصل</button>`}</div>`}
+function renderLessons(){
+let out=`<section class="card"><h2>جزوه جامع گرامر انگلیسی</h2><p class="muted">۳۹ مبحث آموزشی در ۹ بخش. درس‌ها به‌ترتیب باز می‌شوند؛ پس از تکمیل همه درس‌ها، آزمون جامع فعال خواهد شد.</p><div class="progress"><i style="width:${state.passed.length/lessons.length*100}%"></i></div><p class="muted">${fa(state.passed.length)} از ${fa(lessons.length)} مبحث تکمیل شده</p></section>`;
+let current="";
+lessons.forEach((l,i)=>{
+ if(l.group!==current){current=l.group;out+=`<section class="card"><h3>📚 ${current}</h3>`}
+ const open=i===0||state.passed.includes(i-1)||state.passed.includes(i);
+ out+=`<div class="stage ${state.passed.includes(i)?"done":open?"current":""}"><div class="stage-num">${state.passed.includes(i)?"✓":fa(i+1)}</div><div class="stage-info"><b>${l.t}</b><small>${state.passed.includes(i)?"تکمیل‌شده":open?"آماده شروع":"قفل‌شده"}</small></div>${open?`<button class="secondary" style="width:auto;margin:0;padding:8px 10px" data-lesson="${i}">مطالعه</button>`:"🔒"}</div>`;
+ if(i===lessons.length-1||lessons[i+1].group!==current)out+="</section>";
+});
+if(state.passed.length>=lessons.length){
+ out+=`<section class="card"><h2>🎓 آزمون جامع گرامر</h2><p class="muted">پس از پایان تمام مباحث، در آزمون جامع شرکت کن. برای باز شدن فصل‌های Listening، Speaking و Free Learning باید حداقل ۸۰٪ پاسخ‌ها درست باشد. در صورت عدم قبولی می‌توانی دوباره امتحان بدهی.</p>${state.finalExamPassed?'<div class="feedback good">✅ آزمون جامع را با موفقیت گذرانده‌ای؛ همه فصل‌ها باز شده‌اند.</div>':'<button data-action="finalExam">شروع آزمون جامع</button>'}</section>`;
+}
+app.innerHTML=out;
+}
+
+let lessonQuiz=[],lessonQuizPos=0,lessonQuizScore=0;
+function buildLessonQuiz(l){
+ const pool=l.examples.map(e=>({q:`ترجمه درست جمله «${e[0]}» کدام است؟`,opts:[e[1]],a:0}));
+ const extras=[];
+ for(const item of lessons){
+   for(const e of item.examples||[]) if(e[1]!==undefined && !extras.includes(e[1])) extras.push(e[1]);
+ }
+ const makeOptions=(correct,seed)=>{
+   const distractors=extras.filter(x=>x!==correct);
+   const picked=distractors.slice((seed*3)%Math.max(1,distractors.length), (seed*3)%Math.max(1,distractors.length)+2);
+   while(picked.length<2) picked.push(seed%2?"من آماده هستم.":"او کتاب می‌خواند.");
+   const opts=[correct,...picked.slice(0,2)];
+   const shift=seed%3; return {opts:[...opts.slice(shift),...opts.slice(0,shift)],a:(3-shift)%3};
+ };
+ const qs=[{q:l.q,opts:l.opts,a:l.a}];
+ (l.examples||[]).slice(0,2).forEach((e,k)=>{
+   const o=makeOptions(e[1],k+lessonIndex+1);
+   qs.push({q:`معنی جمله «${e[0]}» چیست؟`,...o});
+ });
+ return qs;
+}
+function renderLesson(i){
+ lessonIndex=i;answered=false;const l=lessons[i];
+ app.innerHTML=`<section class="card"><span class="pill">درس ${fa(i+1)} از ${fa(lessons.length)}</span><h2 style="margin-top:12px">${l.t}</h2><p>${l.body}</p><h3>فرمول و نکته</h3><p class="muted">${l.formula}</p><h3>مثال‌ها با ترجمه</h3>${l.examples.map(e=>`<div class="word"><b>${e[0]}</b><span class="muted">${e[1]}</span></div>`).join("")}<div class="feedback good">اول درس را کامل بخوان؛ سپس برای سنجش یادگیری وارد تمرین می‌شوی.</div><button data-action="beginLessonQuiz">شروع تمرین درس</button><button class="secondary" data-action="lessons">بازگشت به فهرست درس‌ها</button></section>`;
+}
+function showLessonQuiz(){
+ const q=lessonQuiz[lessonQuizPos];
+ app.innerHTML=`<section class="card"><span class="pill">تمرین درس ${fa(lessonIndex+1)} · سؤال ${fa(lessonQuizPos+1)} از ${fa(lessonQuiz.length)}</span><div class="progress"><i style="width:${lessonQuizPos/lessonQuiz.length*100}%"></i></div><h2>${lessons[lessonIndex].t}</h2><p>${q.q}</p><div id="answers">${q.opts.map((o,j)=>`<button class="answer option" data-answer="${j}">${o}</button>`).join("")}</div><div id="feedback"></div></section>`;
+}
+function answer(j){
+ if(answered)return;answered=true;
+ const q=lessonQuiz[lessonQuizPos],ok=j===q.a;
+ document.querySelectorAll("[data-answer]").forEach(b=>b.disabled=true);
+ const box=document.getElementById("feedback");
+ if(ok)lessonQuizScore++;
+ box.innerHTML=`<div class="feedback ${ok?"good":"bad"}">${ok?"آفرین! پاسخ درست است.":"پاسخ درست: "+esc(q.opts[q.a])}</div><button data-action="nextLessonQuestion">${lessonQuizPos===lessonQuiz.length-1?"پایان تمرین":"سؤال بعدی"}</button>`;
+}
+function finishLessonQuiz(){
+ if(lessonQuizScore>=2){
+  const first=!state.passed.includes(lessonIndex);
+  state.passed.push(lessonIndex);state.passed=[...new Set(state.passed)];
+  const got=award("lesson-"+lessonIndex,10,5);
+  if(first){state.done++;syncDay();state.dailyLessons=state.dailyLessons||[];if(!state.dailyLessons.includes(lessonIndex))state.dailyLessons.push(lessonIndex)}
+  save();checkBadges();
+  app.innerHTML=`<section class="card"><h2>🎉 درس تکمیل شد!</h2><p>پاسخ درست: ${fa(lessonQuizScore)} از ${fa(lessonQuiz.length)}</p><div class="feedback good">${got?"۱۰ XP و ۵ سکه گرفتی.":"پاداش این درس قبلاً ثبت شده است."}</div><button data-action="lessons">ادامه درس‌ها</button></section>`;
+ }else{
+  app.innerHTML=`<section class="card"><h2>نیاز به مرور داری</h2><p>پاسخ درست: ${fa(lessonQuizScore)} از ${fa(lessonQuiz.length)}</p><div class="feedback bad">برای قبولی در تمرین باید حداقل ۲ پاسخ درست بدهی. درس را دوباره بخوان و تلاش کن.</div><button data-action="retry">مرور دوباره درس</button><button class="secondary" data-action="lessons">بازگشت به فهرست</button></section>`;
+ }
+}
+function startFlow(ch){selectedChapter=ch;flow="vocab";step=0;renderVocab()}
+function renderVocab(){app.innerHTML=`<section class="card"><span class="pill">مرحله ۱ از ۲</span><h2>مرور واژگان 📖</h2><p class="muted">این واژه‌ها را مرور کن؛ سپس مستقیماً وارد فصلی می‌شوی که خودت انتخاب کرده‌ای.</p>${vocab.map(v=>`<div class="word"><b>${v[0]}</b><span class="muted">${v[1]}</span></div>`).join("")}<button data-action="enterChapter">ورود به فصل انتخاب‌شده</button></section>`}
+let examIndex=0,examScore=0;
+function startFinalExam(){examIndex=0;examScore=0;showFinalExamQuestion()}
+function showFinalExamQuestion(){
+ const l=lessons[examIndex];
+ app.innerHTML=`<section class="card"><span class="pill">آزمون جامع · ${fa(examIndex+1)} از ${fa(lessons.length)}</span><div class="progress"><i style="width:${(examIndex/lessons.length)*100}%"></i></div><h2>${l.t}</h2><p>${l.q}</p>${l.opts.map((o,j)=>`<button class="answer option" data-exam-answer="${j}">${o}</button>`).join("")}</section>`;
+}
+function answerFinalExam(j){
+ if(j===lessons[examIndex].a)examScore++;
+ examIndex++;
+ if(examIndex<lessons.length){showFinalExamQuestion();return}
+ const percent=Math.round(examScore/lessons.length*100),passed=percent>=80;
+ if(passed&&!state.finalExamPassed){state.finalExamPassed=true;award("final-grammar-exam",100,50)}
+ save();
+ app.innerHTML=`<section class="card"><h2>${passed?"🎉 تبریک! آزمون جامع را قبول شدی":"آزمون به پایان رسید"}</h2><div class="progress"><i style="width:${percent}%"></i></div><p>پاسخ درست: ${fa(examScore)} از ${fa(lessons.length)}</p><p class="muted">درصد: ${fa(percent)}٪ · حدنصاب قبولی: ۸۰٪</p>${passed?'<div class="feedback good">همه فصل‌های اصلی باز شدند. ۱۰۰ XP و ۵۰ سکه پاداش گرفتی.</div>':'<div class="feedback bad">هنوز به حدنصاب نرسیدی. مباحث را مرور کن و دوباره امتحان بده.</div>'}<button data-action="lessons">بازگشت به گرامر</button></section>`;
+}
+function renderChapter(){if(selectedChapter==="grammar"){renderLessons();return}const title=selectedChapter==="listening"?"Listening":selectedChapter==="speaking"?"Speaking":"Free Learning";const desc=selectedChapter==="listening"?"بخش تمرین شنیداری در این نسخه نمایشی است. برای فایل صوتی و ارزیابی شنیدن باید سرویس صوتی اضافه شود.":selectedChapter==="speaking"?"بخش تمرین مکالمه در این نسخه نمایشی است. برای گفت‌وگوی هوشمند و ارزیابی تلفظ باید سرویس هوش مصنوعی و صوتی متصل شود.":"بخش یادگیری آزاد در نسخه بعدی با محتوای مستقل تکمیل می‌شود.";app.innerHTML=`<section class="card"><h2>${title}</h2><p class="muted">${desc}</p><div class="feedback">این بخش در نسخه ۰.۴ هنوز به سرویس هوش مصنوعی یا محتوای آنلاین متصل نیست؛ امکانات واقعی آن در نسخه‌های بعدی توسعه می‌یابد.</div><button class="secondary" data-action="home">بازگشت</button></section>`}
+function daily(){const today=localDay();const questions=[["I ___ a student.",["am","is","are"],0],["She ___ to school.",["go","goes","going"],1],["Past of go?",["goed","went","goes"],1],["Plural of book?",["bookes","books","book"],1],["___ you speak English?",["Does","Do","Is"],1]];let n=0,score=0;function q(){app.innerHTML=`<section class="card"><span class="pill">چالش روزانه · ${fa(n+1)} از ۵</span><h2>${questions[n][0]}</h2>${questions[n][1].map((o,j)=>`<button class="answer option" data-daily="${j}">${o}</button>`).join("")}<div id="feedback"></div></section>`}q();app.onclick=function dailyClick(e){const b=e.target.closest("[data-daily]");if(!b)return;app.onclick=null;const item=questions[n];if(+b.dataset.daily===item[2])score++;n++;if(n<5){q();app.onclick=dailyClick}else{const key="daily-"+today;const got=award(key,score*2,score*2);state.dailyChallengeDone=true;save();app.innerHTML=`<section class="card"><h2>پایان چالش!</h2><p>امتیاز پاسخ‌های درست: ${fa(score)} از ۵</p><p class="muted">${got?` ${fa(score*2)} XP دریافت کردی.`:"پاداش امروز قبلاً ثبت شده است."}</p><button data-action="home">بازگشت به خانه</button></section>`}}}
+
+let shopCategory="همه";
+const travelWords=[["airport","فرودگاه"],["ticket","بلیت"],["passport","گذرنامه"],["hotel","هتل"],["luggage","چمدان"]];
+const foodWords=[["bread","نان"],["cheese","پنیر"],["vegetable","سبزیجات"],["menu","منو"],["delicious","خوشمزه"]];
+function renderShop(){
+ const cats=["همه","ظاهر","آواتار","افتخار","آموزشی"];
+ const items=SHOP_ITEMS.filter(x=>shopCategory==="همه"||x.cat===shopCategory);
+ app.innerHTML=`<section class="card"><span class="pill">QUEST SHOP · فروشگاه سکه</span><h2 style="margin-top:10px">🛍️ فروشگاه LINGO QUEST</h2><div class="row"><span class="pill">🪙 موجودی: ${fa(state.coins||0)}</span><span class="pill">⭐ ${fa(state.xp)} XP</span></div><p class="muted">خریدها روی همین دستگاه ذخیره می‌شوند. برای همگام‌سازی بین چند دستگاه و رقابت واقعی، اتصال به سرور لازم است.</p><div class="shop-tabs">${cats.map(c=>`<button class="${c===shopCategory?"":"secondary"}" data-shop-cat="${c}">${c}</button>`).join("")}</div><div class="shop-grid" style="margin-top:13px">${items.map(it=>{const owned=(state.purchases||[]).includes(it.id);return `<div class="shop-item"><div class="shop-ico">${it.ico}</div><b>${it.name}</b><div class="muted">${it.desc}</div><div class="shop-price">🪙 ${fa(it.price)}</div>${owned?`<button class="secondary" disabled>خریداری شده ✓</button>`:`<button data-buy="${it.id}">خرید</button>`}</div>`}).join("")}</div><button class="secondary" data-action="inventory">مشاهده کوله‌پشتی</button><button class="secondary" data-action="home">بازگشت</button></section>`;
+}
+function buyShopItem(id){
+ const item=SHOP_ITEMS.find(x=>x.id===id);if(!item)return;
+ state.purchases=state.purchases||[];
+ if(state.purchases.includes(id)){alert("این مورد قبلاً خریداری شده است.");return}
+ if((state.coins||0)<item.price){alert("سکه کافی نداری. مأموریت‌ها و درس‌ها را کامل کن و سکه جمع کن.");return}
+ state.coins-=item.price;state.purchases.push(id);
+ if(item.id==="frame_gold"||item.id==="frame_neon")state.equipped.frame=id;
+ if(item.id==="avatar_fox"||item.id==="avatar_owl")state.equipped.avatar=id;
+ if(item.id==="theme_sunset")state.equipped.theme=id;
+ if(item.id==="title_pro"||item.id==="title_legend")state.equipped.title=id;
+ save();renderShop();
+}
+function renderInventory(){
+ const owned=SHOP_ITEMS.filter(x=>(state.purchases||[]).includes(x.id));
+ const eq=state.equipped||{};
+ app.innerHTML=`<section class="card"><h2>🎒 کوله‌پشتی من</h2><div class="profile-preview"><div style="font-size:34px">${eq.avatar==="avatar_fox"?"🦊":eq.avatar==="avatar_owl"?"🦉":"👤"}</div><b>${esc(state.name)}</b><div class="muted">${eq.title==="title_legend"?"👑 زبان‌آموز افسانه‌ای":eq.title==="title_pro"?"⚡ زبان‌آموز حرفه‌ای":"زبان‌آموز"}</div><div class="pill">${eq.frame==="frame_gold"?"قاب طلایی":eq.frame==="frame_neon"?"قاب نئونی":"قاب پیش‌فرض"}</div></div><h3>وسایل خریداری‌شده</h3>${owned.length?owned.map(x=>`<div class="word"><span>${x.ico} ${x.name}</span><span class="pill">${x.cat}</span></div>`).join(""):'<p class="muted">هنوز چیزی نخریده‌ای. سری به فروشگاه بزن!</p>'}<h3>بسته‌های آموزشی</h3>${owned.filter(x=>x.id.startsWith("vocab_")||x.id==="practice_pack").map(x=>`<button data-open-pack="${x.id}">${x.ico} استفاده از ${x.name}</button>`).join("")||'<p class="muted">بسته آموزشی خریداری‌شده‌ای نداری.</p>'}<button data-action="shop">بازگشت به فروشگاه</button><button class="secondary" data-action="home">خانه</button></section>`;
+}
+function openLearningPack(id){
+ if(!(state.purchases||[]).includes(id)){alert("ابتدا این بسته را از فروشگاه تهیه کن.");return}
+ if(id==="practice_pack"){
+  if((state.usedShopRewards||[]).includes(id)){alert("پاداش این بسته قبلاً استفاده شده است.");return}
+  const got=award("shop-practice-pack",15,0);state.usedShopRewards.push(id);save();
+  app.innerHTML=`<section class="card"><h2>📝 بسته تمرین اضافه</h2><p class="muted">این نسخه یک تمرین تکمیلی کوتاه برای مرور دارد.</p><p>کدام جمله درست است؟</p><button class="answer" data-pack-answer="1">She goes to school.</button><button class="answer" data-pack-answer="0">She go to school.</button><div id="pack-feedback"></div><button class="secondary" data-action="inventory">بازگشت</button></section>`;return;
+ }
+ const words=id==="vocab_travel"?travelWords:foodWords;
+ app.innerHTML=`<section class="card"><h2>${id==="vocab_travel"?"✈️ واژگان سفر":"🍎 واژگان غذا"}</h2><p class="muted">بسته خریداری‌شده تو؛ مرور کن و یاد بگیر.</p>${words.map(w=>`<div class="word"><b>${w[0]}</b><span class="muted">${w[1]}</span></div>`).join("")}<button data-action="inventory">بازگشت به کوله‌پشتی</button></section>`;
+}
+function renderMissions(){
+ syncDay();
+ app.innerHTML=`<section class="card"><h2>🎯 مأموریت‌های روزانه</h2><p class="muted">این مأموریت‌ها در صفحه خانه هم نمایش داده می‌شوند و پاداش هرکدام فقط یک‌بار در روز قابل دریافت است.</p><div class="mission-item"><b>تکمیل یک درس</b><div class="reward">۱۵ XP + ۵ سکه</div></div><div class="mission-item"><b>کسب ۱۰ XP در امروز</b><div class="reward">۱۰ XP + ۵ سکه</div></div><div class="mission-item"><b>تکمیل چالش روزانه</b><div class="reward">۲۰ XP + ۱۰ سکه</div></div><div class="feedback">پیشنهاد هفتگی: در هفت روز هفته تمرین کن و برای خودت هدف بگذار. مأموریت هفتگی آنلاین در نسخه بعد، پس از اتصال سرور فعال می‌شود.</div><button data-action="home">بازگشت</button></section>`;
+}
+
+function render(){save();if(tab==="learn"){if(flow==="vocab")renderVocab();else if(flow==="chapter")renderChapter();else renderHome()}else if(tab==="league"){app.innerHTML=`<section class="card"><h2>🏆 لیگ‌بندی</h2><p class="muted">جدول رقابت آنلاین در نسخه‌های آینده، پس از راه‌اندازی حساب کاربری و سرور فعال می‌شود.</p></section>`}else if(tab==="chat"){app.innerHTML=`<section class="card"><h2>💬 چت آنلاین</h2><p class="muted">گفت‌وگوی آنلاین هنوز به سرور متصل نشده است.</p></section>`}else{app.innerHTML=`<section class="card"><h2>👤 اطلاعات کاربری</h2><label class="muted">نام نمایشی</label><input id="username" value="${esc(state.name)}" maxlength="24"><button data-action="saveName">ذخیره نام</button><button class="secondary" data-action="shop">🛍️ فروشگاه سکه</button><button class="secondary" data-action="inventory">🎒 کوله‌پشتی و وسایل من</button><p class="muted">امتیاز کل: ${fa(state.xp)} XP<br>سکه‌ها: ${fa(state.coins||0)}<br>نشان‌ها: ${fa((state.badges||[]).length)}<br>درس‌های گذرانده: ${fa(state.passed.length)} از ${fa(lessons.length)}</p><button class="secondary" data-action="reset">بازنشانی پیشرفت</button></section>`}}
+document.addEventListener("click",function(e){
+const t=e.target.closest("button");if(!t)return;
+if(t.dataset.tab){tab=t.dataset.tab;flow=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render();return}
+if(t.dataset.chapter){
+ if(t.dataset.chapter!=="grammar"&&!state.finalExamPassed){alert("برای باز شدن این فصل، ابتدا دوره گرامر و آزمون جامع را با موفقیت تمام کن.");return}
+ flow=t.dataset.chapter;startFlow(flow);return}
+if(t.dataset.lesson!==undefined){renderLesson(+t.dataset.lesson);return}
+if(t.dataset.claim){missionClaim(t.dataset.claim,+t.dataset.xp,+t.dataset.coins);return}
+if(t.dataset.answer!==undefined){answer(+t.dataset.answer);return}
+if(t.dataset.examAnswer!==undefined){answerFinalExam(+t.dataset.examAnswer);return}
+
+if(t.dataset.shopCat){shopCategory=t.dataset.shopCat;renderShop();return}
+if(t.dataset.buy){buyShopItem(t.dataset.buy);return}
+if(t.dataset.openPack){openLearningPack(t.dataset.openPack);return}
+if(t.dataset.packAnswer!==undefined){const fb=document.getElementById("pack-feedback");if(fb)fb.innerHTML=Number(t.dataset.packAnswer)===1?'<div class="feedback good">آفرین! پاسخ درست است. +۱۵ XP برای بسته تمرینی قبلاً ثبت می‌شود.</div>':'<div class="feedback bad">پاسخ درست: She goes to school.</div>';if(Number(t.dataset.packAnswer)===1){if(!(state.usedShopRewards||[]).includes("practice_pack")){award("shop-practice-pack",15,0);state.usedShopRewards=state.usedShopRewards||[];state.usedShopRewards.push("practice_pack");save()}}document.querySelectorAll("[data-pack-answer]").forEach(b=>b.disabled=true);return}
+switch(t.dataset.action){
+case "toVocab":flow="vocab";renderVocab();break;
+case "shop":shopCategory="همه";renderShop();break;
+case "inventory":renderInventory();break;
+case "missions":renderMissions();break;
+case "finalExam":if(state.passed.length>=lessons.length)startFinalExam();break;
+case "enterChapter":flow="chapter";renderChapter();break;
+case "lessons":flow=null;renderLessons();break;
+case "retry":renderLesson(lessonIndex);break;
+case "beginLessonQuiz":lessonQuiz=buildLessonQuiz(lessons[lessonIndex]);lessonQuizPos=0;lessonQuizScore=0;answered=false;showLessonQuiz();break;
+case "nextLessonQuestion":lessonQuizPos++;answered=false;if(lessonQuizPos<lessonQuiz.length)showLessonQuiz();else finishLessonQuiz();break;
+case "home":flow=null;tab="learn";render();break;
+case "daily":daily();break;
+case "saveName":state.name=document.getElementById("username").value.trim()||"زبان‌آموز";save();alert("نام ذخیره شد.");break;
+case "reset":if(confirm("همه پیشرفت و امتیازها پاک شوند؟")){state={...defaultState};save();render()}break;
+}
+});
+render();
+})();
+</script>
+</body>
+</html>
