@@ -42,7 +42,13 @@ input{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);ba
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
  (function(){
-"use strict";
+  "use strict";
+  
+const arianetClient = window.supabase.createClient(
+  "https://bv5qvx81atmm2pwvpjzf.baas.arianet.app",
+  "baas_pub_jPpBjTqPw4SbsuehqZOA3SjZMYOJSVZi"
+);
+  
 const KEY="lingo_quest_031_state";
 const SHOP_ITEMS=[
 {id:"frame_gold",cat:"ظاهر",ico:"🟡",name:"قاب طلایی",desc:"قاب ویژه برای پروفایل",price:40,type:"cosmetic"},
