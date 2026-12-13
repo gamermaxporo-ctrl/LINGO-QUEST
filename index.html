@@ -155,7 +155,29 @@ const SHOP_ITEMS=[
 ];
 const defaultState={xp:0,coins:0,passed:[],earned:[],done:0,name:"زبان‌آموز",missionDay:"",dailyXp:0,dailyLessons:[],claimedMissions:[],badges:[],finalExamPassed:false,purchases:[],equipped:{frame:null,avatar:null,theme:null,title:null},usedShopRewards:[]};
 let state;
-try{state={...defaultState,...(JSON.parse(localStorage.getItem(KEY))||{})};state.purchases=state.purchases||[];state.equipped={...defaultState.equipped,...(state.equipped||{})};state.usedShopRewards=state.usedShopRewards||[]}catch(e){state={...defaultState}}
+
+try {
+  if (localStorage.getItem("lingo_quest_06_reset") !== "done") {
+    state = {...defaultState};
+    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem("lingo_quest_06_reset", "done");
+  } else {
+    state = {
+      ...defaultState,
+      ...(JSON.parse(localStorage.getItem(KEY)) || {})
+    };
+  }
+
+  state.purchases = state.purchases || [];
+  state.equipped = {
+    ...defaultState.equipped,
+    ...(state.equipped || {})
+  };
+  state.usedShopRewards = state.usedShopRewards || [];
+} catch(e) {
+  state = {...defaultState};
+}
+  
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};document.getElementById("xp").textContent=fa(state.xp);const c=document.getElementById("coins");if(c)c.textContent=fa(state.coins||0)}
 function fa(n){return String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d])}
 const lessons=[
