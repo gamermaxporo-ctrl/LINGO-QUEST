@@ -153,7 +153,7 @@ const SHOP_ITEMS=[
 {id:"vocab_food",cat:"آموزشی",ico:"🍎",name:"بسته واژگان غذا",desc:"۵ واژه کاربردی غذا با ترجمه",price:25,type:"learning"},
 {id:"practice_pack",cat:"آموزشی",ico:"📝",name:"بسته تمرین اضافه",desc:"یک آزمون تمرینی اضافه با پاداش یک‌باره",price:50,type:"learning"}
 ];
-const defaultState={xp:0,coins:0,passed:[],earned:[],done:0,name:"زبان‌آموز",missionDay:"",dailyXp:0,dailyLessons:[],claimedMissions:[],badges:[],finalExamPassed:false,purchases:[],equipped:{frame:null,avatar:null,theme:null,title:null},usedShopRewards:[]};
+const defaultState={xp:0,coins:0,passed:[],earned:[],done:0,name:"زبان‌آموز",missionDay:"",dailyXp:0,dailyLessons:[],claimedMissions:[],badges:[],finalExamPassed:false,listeningCompleted:false,speakingCompleted:false,purchases:[],equipped:{frame:null,avatar:null,theme:null,title:null},usedShopRewards:[]};
 let state;
 
 try {
@@ -241,7 +241,7 @@ app.innerHTML=`<section class="card"><h2>خوش آمدی به مسیر یادگ�
 <section class="card"><h2>🗺️ نقشه مسیر گرامر</h2><p class="muted">مرحله‌ها به‌ترتیب باز می‌شوند؛ با قبولی در آزمون هر مبحث، مبحث بعدی باز می‌شود. پس از پایان کل دوره باید آزمون جامع را هم قبول شوی.</p>${stages}</section>
 <section class="card"><h2>🏅 نشان‌های من</h2><div class="badge-grid">${[["first","🌱","شروع‌کننده"],["four","📘","چهار درس"],["master","🏅","قبولی آزمون جامع"],["collector","🪙","سکه‌جمع‌کن"]].map(b=>`<div class="badge-item ${(state.badges||[]).includes(b[0])?"":"off"}">${b[1]}<br>${b[2]}</div>`).join("")}</div></section>
 <section class="card"><h2>🛍️ فروشگاه QUEST</h2><p class="muted">با سکه‌ها ظاهر پروفایل، عنوان‌ها و بسته‌های آموزشی را باز کن.</p><button data-action="shop">ورود به فروشگاه · 🪙 ${fa(state.coins||0)}</button><button class="secondary" data-action="missions">مشاهده مأموریت‌ها و جوایز</button></section>
-<section class="card"><h2>چهار فصل اصلی</h2><div class="grid">${chapter("grammar","📘","Grammar","آموزش و آزمون گرامر",false)}${chapter("listening","🎧","Listening","تمرین شنیداری",!all)}${chapter("speaking","🗣️","Speaking","تمرین مکالمه",!all)}${chapter("free","🌍","Free Learning","یادگیری آزاد",!all)}</div></section><section class="card"><h2>چالش روزانه</h2><p class="muted">پنج پرسش گرامری؛ امتیاز این چالش فقط یک‌بار در هر روز ثبت می‌شود.</p><button data-action="daily">شروع چالش روزانه</button></section>`;
+<section class="card"><h2>چهار فصل اصلی</h2><div class="grid">${chapter("grammar","📘","Grammar","آموزش و آزمون گرامر",false)}${chapter("listening","🎧","Listening","تمرین شنیداری",!state.finalExamPassed)}${chapter("speaking","🗣️","Speaking","مکالمه",!state.listeningCompleted)}${chapter("free","🌍","Free Learning","یادگیری آزاد",!state.speakingCompleted)}</div></section><section class="card"><h2>چالش روزانه</h2><p class="muted">پنج پرسش گرامری؛ امتیاز این چالش فقط یک‌بار در هر روز ثبت می‌شود.</p><button data-action="daily">شروع چالش روزانه</button></section>`;
 }
 function chapter(id,ico,name,desc,locked){return `<div class="card chapter ${locked?"locked":""}"><div class="ico">${ico}</div><strong>${name}</strong><div class="tag">${desc}</div>${locked?'<div class="tag">🔒 ابتدا همه درس‌های گرامر و آزمون جامع را با موفقیت تمام کن</div>':`<button data-chapter="${id}">ورود به فصل</button>`}</div>`}
 function renderLessons(){
@@ -372,9 +372,14 @@ function render(){save();if(tab==="learn"){if(flow==="vocab")renderVocab();else 
 document.addEventListener("click",function(e){
 const t=e.target.closest("button");if(!t)return;
 if(t.dataset.tab){tab=t.dataset.tab;flow=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render();return}
+
 if(t.dataset.chapter){
- if(t.dataset.chapter!=="grammar"&&!state.finalExamPassed){alert("برای باز شدن این فصل، ابتدا دوره گرامر و آزمون جامع را با موفقیت تمام کن.");return}
- flow=t.dataset.chapter;startFlow(flow);return}
+const ch=t.dataset.chapter;
+if(ch==="listening"&&!state.finalExamPassed){alert("ابتدا گرامر و آزمون جامع را با موفقیت تمام کن.");return}
+if(ch==="speaking"&&!state.listeningCompleted){alert("ابتدا فصل Listening را کامل کن.");return}
+if(ch==="free"&&!state.speakingCompleted){alert("ابتدا فصل Speaking را کامل کن.");return}
+flow=ch;startFlow(flow);return}
+ 
 if(t.dataset.lesson!==undefined){renderLesson(+t.dataset.lesson);return}
 if(t.dataset.claim){missionClaim(t.dataset.claim,+t.dataset.xp,+t.dataset.coins);return}
 if(t.dataset.answer!==undefined){answer(+t.dataset.answer);return}
