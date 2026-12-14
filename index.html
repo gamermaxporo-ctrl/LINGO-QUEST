@@ -325,7 +325,12 @@ function answerFinalExam(j){
  save();
  app.innerHTML=`<section class="card"><h2>${passed?"🎉 تبریک! آزمون جامع را قبول شدی":"آزمون به پایان رسید"}</h2><div class="progress"><i style="width:${percent}%"></i></div><p>پاسخ درست: ${fa(examScore)} از ${fa(lessons.length)}</p><p class="muted">درصد: ${fa(percent)}٪ · حدنصاب قبولی: ۸۰٪</p>${passed?'<div class="feedback good">همه فصل‌های اصلی باز شدند. ۱۰۰ XP و ۵۰ سکه پاداش گرفتی.</div>':'<div class="feedback bad">هنوز به حدنصاب نرسیدی. مباحث را مرور کن و دوباره امتحان بده.</div>'}<button data-action="lessons">بازگشت به گرامر</button></section>`;
 }
-function renderChapter(){if(selectedChapter==="grammar"){renderLessons();return}const title=selectedChapter==="listening"?"Listening":selectedChapter==="speaking"?"Speaking":"Free Learning";const desc=selectedChapter==="listening"?"بخش تمرین شنیداری در این نسخه نمایشی است. برای فایل صوتی و ارزیابی شنیدن باید سرویس صوتی اضافه شود.":selectedChapter==="speaking"?"بخش تمرین مکالمه در این نسخه نمایشی است. برای گفت‌وگوی هوشمند و ارزیابی تلفظ باید سرویس هوش مصنوعی و صوتی متصل شود.":"بخش یادگیری آزاد در نسخه بعدی با محتوای مستقل تکمیل می‌شود.";app.innerHTML=`<section class="card"><h2>${title}</h2><p class="muted">${desc}</p><div class="feedback">این بخش در نسخه ۰.۴ هنوز به سرویس هوش مصنوعی یا محتوای آنلاین متصل نیست؛ امکانات واقعی آن در نسخه‌های بعدی توسعه می‌یابد.</div><button class="secondary" data-action="home">بازگشت</button></section>`}
+function renderChapter(){
+if(selectedChapter==="grammar"){renderLessons();return}
+const titles={listening:"🎧 Listening",speaking:"🗣️ Speaking",free:"🌍 Free Learning"};
+const descs={listening:"تمرین شنیداری زبان انگلیسی",speaking:"تمرین مکالمه و تقویت گفتار",free:"یادگیری آزاد زبان انگلیسی"};
+app.innerHTML=`<section class="card"><h2>${titles[selectedChapter]||"بخش آموزشی"}</h2><p class="muted">${descs[selectedChapter]||""}</p><p>این بخش آماده تکمیل است.</p><button data-action="completeChapter">اتمام این فصل</button><button class="secondary" data-action="home">بازگشت</button></section>`;
+}
 function daily(){const today=localDay();const questions=[["I ___ a student.",["am","is","are"],0],["She ___ to school.",["go","goes","going"],1],["Past of go?",["goed","went","goes"],1],["Plural of book?",["bookes","books","book"],1],["___ you speak English?",["Does","Do","Is"],1]];let n=0,score=0;function q(){app.innerHTML=`<section class="card"><span class="pill">چالش روزانه · ${fa(n+1)} از ۵</span><h2>${questions[n][0]}</h2>${questions[n][1].map((o,j)=>`<button class="answer option" data-daily="${j}">${o}</button>`).join("")}<div id="feedback"></div></section>`}q();app.onclick=function dailyClick(e){const b=e.target.closest("[data-daily]");if(!b)return;app.onclick=null;const item=questions[n];if(+b.dataset.daily===item[2])score++;n++;if(n<5){q();app.onclick=dailyClick}else{const key="daily-"+today;const got=award(key,score*2,score*2);state.dailyChallengeDone=true;save();app.innerHTML=`<section class="card"><h2>پایان چالش!</h2><p>امتیاز پاسخ‌های درست: ${fa(score)} از ۵</p><p class="muted">${got?` ${fa(score*2)} XP دریافت کردی.`:"پاداش امروز قبلاً ثبت شده است."}</p><button data-action="home">بازگشت به خانه</button></section>`}}}
 
 let shopCategory="همه";
@@ -395,6 +400,16 @@ case "shop":shopCategory="همه";renderShop();break;
 case "inventory":renderInventory();break;
 case "missions":renderMissions();break;
 case "finalExam":if(state.passed.length>=lessons.length)startFinalExam();break;
+  case "completeChapter":
+if(selectedChapter==="listening"){
+state.listeningCompleted=true;
+}else if(selectedChapter==="speaking"){
+state.speakingCompleted=true;
+}
+save();
+flow=null;
+renderHome();
+break;
 case "enterChapter":flow="chapter";renderChapter();break;
 case "lessons":flow=null;renderLessons();break;
 case "retry":renderLesson(lessonIndex);break;
