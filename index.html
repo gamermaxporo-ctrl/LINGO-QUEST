@@ -119,6 +119,7 @@ input {
 }
 
 </style>
+ <script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
 </head>
 <body>
 <header><div><h1>LINGO <span>QUEST</span></h1><div class="sub">مسیر هوشمند یادگیری زبان انگلیسی · نسخه ۰.۵.۱ · فروشگاه و اقتصاد بازی</div></div><div class="xp"><b id="xp">۰</b><small>امتیاز XP</small><small style="display:block;margin-top:5px;color:#ffd08a">🪙 <span id="coins">۰</span></small></div></header>
@@ -227,6 +228,24 @@ lessons.push(
 const vocab=[["apple","سیب"],["book","کتاب"],["friend","دوست"],["water","آب"],["beautiful","زیبا"]];
 let tab="learn",flow=null,selectedChapter=null,step=0,lessonIndex=0,answered=false;
 const app=document.getElementById("app");
+  const eitaaWebApp = window.Eitaa?.WebApp;
+
+if (eitaaWebApp?.BackButton) {
+  eitaaWebApp.BackButton.onClick(() => {
+    if (flow === "chapter") {
+      flow = "vocab";
+      renderVocab();
+    } else if (flow === "vocab") {
+      flow = null;
+      selectedChapter = null;
+      tab = "learn";
+      render();
+    } else if (tab !== "learn") {
+      tab = "learn";
+      render();
+    }
+  });
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function award(id,points,coins=0){if(!state.earned.includes(id)){state.earned.push(id);state.xp+=points;state.coins=(state.coins||0)+coins;const day=localDay();if(state.missionDay!==day){state.missionDay=day;state.dailyXp=0;state.dailyLessons=[];state.claimedMissions=[];state.dailyChallengeDone=false}state.dailyXp=(state.dailyXp||0)+points;save();checkBadges();return true}return false}
 function localDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -372,8 +391,17 @@ function renderMissions(){
  syncDay();
  app.innerHTML=`<section class="card"><h2>🎯 مأموریت‌های روزانه</h2><p class="muted">این مأموریت‌ها در صفحه خانه هم نمایش داده می‌شوند و پاداش هرکدام فقط یک‌بار در روز قابل دریافت است.</p><div class="mission-item"><b>تکمیل یک درس</b><div class="reward">۱۵ XP + ۵ سکه</div></div><div class="mission-item"><b>کسب ۱۰ XP در امروز</b><div class="reward">۱۰ XP + ۵ سکه</div></div><div class="mission-item"><b>تکمیل چالش روزانه</b><div class="reward">۲۰ XP + ۱۰ سکه</div></div><div class="feedback">پیشنهاد هفتگی: در هفت روز هفته تمرین کن و برای خودت هدف بگذار. مأموریت هفتگی آنلاین در نسخه بعد، پس از اتصال سرور فعال می‌شود.</div><button data-action="home">بازگشت</button></section>`;
 }
+function updateEitaaBackButton(){
+  if(!eitaaWebApp?.BackButton)return;
+  const isHome = tab === "learn" && !flow;
+  if(isHome){
+    eitaaWebApp.BackButton.hide();
+  }else{
+    eitaaWebApp.BackButton.show();
+  }
+}
 
-function render(){save();if(tab==="learn"){if(flow==="vocab")renderVocab();else if(flow==="chapter")renderChapter();else renderHome()}else if(tab==="league"){app.innerHTML=`<section class="card"><h2>🏆 لیگ‌بندی</h2><p class="muted">جدول رقابت آنلاین در نسخه‌های آینده، پس از راه‌اندازی حساب کاربری و سرور فعال می‌شود.</p></section>`}else if(tab==="chat"){app.innerHTML=`<section class="card"><h2>💬 چت آنلاین</h2><p class="muted">گفت‌وگوی آنلاین هنوز به سرور متصل نشده است.</p></section>`}else{app.innerHTML=`<section class="card"><h2>👤 اطلاعات کاربری</h2><label class="muted">نام نمایشی</label><input id="username" value="${esc(state.name)}" maxlength="24"><button data-action="saveName">ذخیره نام</button><button class="secondary" data-action="shop">🛍️ فروشگاه سکه</button><button class="secondary" data-action="inventory">🎒 کوله‌پشتی و وسایل من</button><p class="muted">امتیاز کل: ${fa(state.xp)} XP<br>سکه‌ها: ${fa(state.coins||0)}<br>نشان‌ها: ${fa((state.badges||[]).length)}<br>درس‌های گذرانده: ${fa(state.passed.length)} از ${fa(lessons.length)}</p><button class="secondary" data-action="reset">بازنشانی پیشرفت</button></section>`}}
+function render(){updateEitaaBackButton();save();if(tab==="learn"){if(flow==="vocab")renderVocab();else if(flow==="chapter")renderChapter();else renderHome()}else if(tab==="league"){app.innerHTML=`<section class="card"><h2>🏆 لیگ‌بندی</h2><p class="muted">جدول رقابت آنلاین در نسخه‌های آینده، پس از راه‌اندازی حساب کاربری و سرور فعال می‌شود.</p></section>`}else if(tab==="chat"){app.innerHTML=`<section class="card"><h2>💬 چت آنلاین</h2><p class="muted">گفت‌وگوی آنلاین هنوز به سرور متصل نشده است.</p></section>`}else{app.innerHTML=`<section class="card"><h2>👤 اطلاعات کاربری</h2><label class="muted">نام نمایشی</label><input id="username" value="${esc(state.name)}" maxlength="24"><button data-action="saveName">ذخیره نام</button><button class="secondary" data-action="shop">🛍️ فروشگاه سکه</button><button class="secondary" data-action="inventory">🎒 کوله‌پشتی و وسایل من</button><p class="muted">امتیاز کل: ${fa(state.xp)} XP<br>سکه‌ها: ${fa(state.coins||0)}<br>نشان‌ها: ${fa((state.badges||[]).length)}<br>درس‌های گذرانده: ${fa(state.passed.length)} از ${fa(lessons.length)}</p><button class="secondary" data-action="reset">بازنشانی پیشرفت</button></section>`}}
 document.addEventListener("click",function(e){
 const t=e.target.closest("button");if(!t)return;
 if(t.dataset.tab){tab=t.dataset.tab;flow=null;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));render();return}
