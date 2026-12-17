@@ -178,8 +178,47 @@ try {
 } catch(e) {
   state = {...defaultState};
 }
+
   
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};document.getElementById("xp").textContent=fa(state.xp);const c=document.getElementById("coins");if(c)c.textContent=fa(state.coins||0)}
+let cloudSaveTimer = null;
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Local save error:", e);
+  }
+
+  const xpElement = document.getElementById("xp");
+  if (xpElement) xpElement.textContent = fa(state.xp);
+
+  clearTimeout(cloudSaveTimer);
+
+  const snapshot = JSON.parse(JSON.stringify(state));
+
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      const { data: sessionData, error: sessionError } =
+        await arianetClient.auth.getSession();
+
+      if (sessionError || !sessionData.session) return;
+
+      const { data, error } =
+        await arianetClient.functions.invoke("update-progress", {
+          body: { data: snapshot }
+        });
+
+      if (error) {
+        console.error("Cloud save error:", error);
+      } else {
+        console.log("LINGO QUEST: Online save successful", data);
+      }
+    } catch (error) {
+      console.error("Online save failed:", error);
+    }
+  }, 1000);
+}
+  
 function fa(n){return String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d])}
 const lessons=[
 {t:"ضمیرهای فاعلی",ex:"I, You, He, She, It, We, They",body:"ضمیر فاعلی نشان می‌دهد چه کسی یا چه چیزی کار را انجام می‌دهد.",formula:"I = من | You = تو / شما | He = او (مذکر) | She = او (مونث) | It = آن | We = ما | They = آن‌ها",examples:[["I am Ali.","من علی هستم."],["She is happy.","او خوشحال است."]],q:"کدام ضمیر برای «آن‌ها» است؟",opts:["They","We","He"],a:0},
