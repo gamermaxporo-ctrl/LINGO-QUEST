@@ -140,7 +140,96 @@ const arianetClient = window.supabase.createClient(
   "baas_pub_jPpBjTqPw4SbsuehqZOA3SjZMYOJSVZi"
 );
   
-const KEY="lingo_quest_031_state";
+
+// LINGO QUEST ACCOUNT SYSTEM
+const accountBox = document.createElement("div");
+accountBox.innerHTML = `
+<style>
+#lqAccount{position:fixed;top:12px;left:12px;z-index:99999}
+#lqAccount button{padding:9px 13px;border:0;border-radius:10px;background:#ff8a24;color:#101522;font-weight:bold}
+#lqAuthPanel{display:none;position:fixed;inset:0;background:#000b;z-index:100000;align-items:center;justify-content:center;padding:18px}
+#lqAuthCard{background:#14243b;color:white;padding:22px;border-radius:18px;width:100%;max-width:360px}
+#lqAuthCard input{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:13px;border-radius:9px;border:1px solid #52627a;background:#0c1728;color:white}
+#lqAuthCard button{margin:5px;padding:11px;border:0;border-radius:9px;background:#ff8a24;color:#111;font-weight:bold}
+#lqAuthStatus{font-size:13px;line-height:1.8}
+</style>
+<div id="lqAccount">
+<button id="lqOpenAuth">👤 حساب کاربری</button>
+</div>
+<div id="lqAuthPanel">
+<div id="lqAuthCard">
+<h3>LINGO QUEST</h3>
+<p>ورود یا ساخت حساب با ایمیل</p>
+<input id="lqEmail" type="email" placeholder="ایمیل">
+<input id="lqPassword" type="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)">
+<button id="lqSignUp">ثبت‌نام</button>
+<button id="lqSignIn">ورود</button>
+<button id="lqSignOut">خروج</button>
+<button id="lqCloseAuth">بستن</button>
+<p id="lqAuthStatus">اطلاعات حساب خود را وارد کنید.</p>
+</div>
+</div>`;
+document.body.appendChild(accountBox);
+
+const lq = id => document.getElementById(id);
+lq("lqOpenAuth").onclick = () => {
+  lq("lqAuthPanel").style.display = "flex";
+};
+lq("lqCloseAuth").onclick = () => {
+  lq("lqAuthPanel").style.display = "none";
+};
+
+async function lqAccountAction(mode) {
+  const email = lq("lqEmail").value.trim();
+  const password = lq("lqPassword").value;
+  const status = lq("lqAuthStatus");
+
+  if (!email || password.length < 6) {
+    status.textContent = "ایمیل معتبر و رمز حداقل ۶ کاراکتری وارد کنید.";
+    return;
+  }
+
+  status.textContent = "لطفاً صبر کنید...";
+
+  try {
+    let result;
+
+    if (mode === "signup") {
+      const { data: current } = await arianetClient.auth.getSession();
+
+      if (current.session?.user?.is_anonymous) {
+        result = await arianetClient.auth.updateUser({ email, password });
+      } else {
+        result = await arianetClient.auth.signUp({ email, password });
+      }
+    } else {
+      result = await arianetClient.auth.signInWithPassword({ email, password });
+    }
+
+    if (result.error) throw result.error;
+
+    const { data: sessionData } = await arianetClient.auth.getSession();
+
+    if (sessionData.session) {
+      status.textContent = "ورود موفق! در حال ذخیره پیشرفت...";
+      save();
+    } else {
+      status.textContent = "درخواست ثبت‌نام انجام شد؛ وضعیت تأیید ایمیل را بررسی کنید.";
+    }
+  } catch (error) {
+    status.textContent = "خطا: " + error.message;
+  }
+}
+
+lq("lqSignUp").onclick = () => lqAccountAction("signup");
+lq("lqSignIn").onclick = () => lqAccountAction("signin");
+lq("lqSignOut").onclick = async () => {
+  const { error } = await arianetClient.auth.signOut();
+  lq("lqAuthStatus").textContent =
+    error ? error.message : "از حساب خارج شدید.";
+};
+
+  const KEY="lingo_quest_031_state";
 const SHOP_ITEMS=[
 {id:"frame_gold",cat:"ظاهر",ico:"🟡",name:"قاب طلایی",desc:"قاب ویژه برای پروفایل",price:40,type:"cosmetic"},
 {id:"frame_neon",cat:"ظاهر",ico:"💠",name:"قاب نئونی",desc:"قاب درخشان آبی",price:55,type:"cosmetic"},
